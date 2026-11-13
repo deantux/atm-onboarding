@@ -1931,6 +1931,24 @@ function extractedFieldsHTML() {
     <div style="margin-top:8px;font-size:11px;color:var(--muted)">These values have been filled into the relevant steps (Signatory, Directors, Banking) below — you can still edit them there.</div>
   </div>`;
 }
+function signatoryCalloutHTML() {
+  const sigName=(fv.sig_fname||fv.sig_lname)?(fv.sig_fname+' '+fv.sig_lname).trim():'';
+  const sigEmail=fv.sig_email||'';
+  if(!sigName && !sigEmail) {
+    return `<div class="alert alert-w" style="margin-bottom:16px">⚠️ No Signatory set yet. Go back to <strong>Step 3 — Contacts</strong> and fill in the Signatory first — the DocuSign contract is emailed to whoever is entered there, not automatically to Director 1 below.</div>`;
+  }
+  const norm=s=>(s||'').trim().toLowerCase();
+  const dirMatch=[1,2,3].some(n=>norm(fv[`d${n}_name`])===norm(sigName) && sigName);
+  const dirsEntered=[1,2,3].some(n=>fv[`d${n}_name`]);
+  let mismatchWarning='';
+  if(sigName && dirsEntered && !dirMatch) {
+    mismatchWarning=`<div style="margin-top:8px;color:var(--orange)">⚠️ This name doesn't match any director listed below. If the signatory is also a director/shareholder, make sure their name and ID match exactly — mismatches cause problems with FICA records and the signed contract.</div>`;
+  }
+  return `<div class="alert ${mismatchWarning?'alert-w':'alert-i'}" style="margin-bottom:16px">
+    📧 <strong>DocuSign will be sent to:</strong> ${sigName||'(name not set)'} ${sigEmail?`&lt;${sigEmail}&gt;`:'(email not set)'} — entered as the <strong>Signatory</strong> in Step 3. <button type="button" onclick="goStep(3)" style="background:none;border:none;color:var(--teal);text-decoration:underline;cursor:pointer;font-size:inherit;padding:0">Edit Signatory →</button>
+    ${mismatchWarning}
+  </div>`;
+}
 
 // ══════════════════════════════════════════════
 // GPS AUTO-FILL (OpenStreetMap Nominatim — free, no API key)
@@ -2294,7 +2312,9 @@ function getStepHTML(s) {
   if(s===4) return `
     <div class="sec"><div class="sec-hd"><div class="sec-ico">📋</div><div><div class="sec-title">Shareholders / Directors / Members</div><div class="sec-desc">All controlling parties — required for FICA compliance</div></div></div>
     <div class="sec-body">
+      ${signatoryCalloutHTML()}
       <div class="alert alert-i" style="margin-bottom:16px">ℹ️ FICA (Act No. 38 of 2001) requires ATM Solutions to identify all controlling parties. At least Director 1 is required.</div>
+      <div class="alert alert-i" style="margin-bottom:16px">ℹ️ Note: only the Signatory's details (Step 3) are currently included on the DocuSign contract — Director 2 and 3's details below are kept on file for FICA/compliance records but are not yet printed on the contract itself.</div>
       ${[1,2,3].map(n=>`
         <div class="dir-block">
           <div class="dir-lbl ${n===1?'req-col':'opt-col'}">${n===1?'🔵':'⚪'} Director / Member ${n} ${n===1?'(required)':'(if applicable)'}</div>
