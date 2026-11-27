@@ -751,7 +751,7 @@ let APPS = [];
 const DRAFT_KEY = 'atm_app_draft_v1';
 
 const fv = {
-  trading_name:'',registered_name:'',registration_number:'',vat_number:'',entity_type:'',nature_of_business:'',
+  trading_name:'',registered_name:'',registration_number:'',vat_number:'',entity_type:'',nature_of_business:'',cashing_type:'',
   site_address:'',suburb:'',city:'',province:'',postal_code:'',gps_lat:'',gps_lng:'',site_type:'',operating_days:'Monday to Sunday',trading_hours:'',
   fin_year:'',turnover_2m:'',assets_2m:'',daily_cash:'',monthly_cash:'',
   sig_fname:'',sig_lname:'',sig_email:'',sig_phone:'',sig_mobile:'',sig_id:'',sig_pos:'',sig_country:'South Africa',sig_pob:'',
@@ -769,6 +769,8 @@ const BANKS=['Absa','African Bank','Capitec','Discovery Bank','FNB (First Nation
 const ACC_TYPES=['Platinum Business','Business Cheque / Current','Business Savings','Personal Cheque','Personal Savings'];
 const FYE=['February','March','June','August','October','December'];
 const NATURE=['Petroleum / Fuel','Retail - FMCG','Retail - General','Food & Beverage','Hospitality','Transport','Financial Services','Healthcare','Government / Public Administration','Other'];
+// Matches Dynamics' atm_cashingtype picklist labels exactly (Lead entity, prod) — keep these in sync with that option set.
+const CASHING_TYPES=['Cash Recycler','CIT','Self Cashing','Smart Safe'];
 const STEPS=[{id:1,l:'Business'},{id:2,l:'Site & ATM'},{id:3,l:'Contacts'},{id:4,l:'Directors'},{id:5,l:'Banking'},{id:6,l:'Documents'},{id:7,l:'Review'}];
 
 // ══════════════════════════════════════════════
@@ -2207,6 +2209,7 @@ function getStepHTML(s) {
       ${f('Registered Company Name','registered_name','e.g. Springbok Dienstasie (Pty) Ltd')}
       ${sel('Legal Entity Type','entity_type',ENTITIES,true)}
       ${sel('Nature of Business','nature_of_business',NATURE,true)}
+      ${sel('Cashing Type','cashing_type',CASHING_TYPES,true)}
       ${f('CIPC Registration Number','registration_number','2016/218866/07',false,'Leave blank for sole proprietors')}
       ${f('VAT Registration Number','vat_number','4420284962',false,'Only if VAT registered')}
     </div></div></div>
@@ -2377,6 +2380,7 @@ function getStepHTML(s) {
       <div class="rv-sec">Business <button onclick="goStep(1)">✏ Edit</button></div>
       ${rv('Trading Name',fv.trading_name)}${rv('Registered Name',fv.registered_name)}
       ${rv('Entity Type',fv.entity_type)}${rv('Nature of Business',fv.nature_of_business)}
+      ${rv('Cashing Type',fv.cashing_type)}
       ${rv('Registration No.',fv.registration_number)}${rv('VAT Number',fv.vat_number)}
       <div class="rv-sec">Site & Location <button onclick="goStep(2)">✏ Edit</button></div>
       ${rv('Address',[fv.site_address,fv.suburb,fv.city,fv.province].filter(Boolean).join(', '))}
@@ -2441,7 +2445,7 @@ async function submitForm() {
   const record={
     trading_name:fv.trading_name||null,registered_name:fv.registered_name||null,
     registration_number:fv.registration_number||null,vat_number:fv.vat_number||null,
-    entity_type:fv.entity_type||null,nature_of_business:fv.nature_of_business||null,
+    entity_type:fv.entity_type||null,nature_of_business:fv.nature_of_business||null,cashing_type:fv.cashing_type||null,
     site_address:fv.site_address||null,suburb:fv.suburb||null,city:fv.city||null,
     province:fv.province||null,postal_code:fv.postal_code||null,
     gps_latitude:fv.gps_lat?parseFloat(fv.gps_lat):null,
