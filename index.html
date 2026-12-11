@@ -517,7 +517,7 @@ h1,h2,.gate-card h2,.tbl-title,.sec-title{font-family:'Montserrat','Source Sans 
           <div style="overflow-x:auto">
             <table>
               <thead><tr>
-                <th>Reference</th><th>Merchant</th><th>Province</th><th>Fee p/m</th><th>Date</th><th>Status</th><th>Action</th>
+                <th>Reference</th><th>Merchant</th><th>Province</th><th>Rep</th><th>Fee p/m</th><th>Date</th><th>Status</th><th>Action</th>
               </tr></thead>
               <tbody id="app-tbody"></tbody>
             </table>
@@ -1441,6 +1441,7 @@ function renderTable() {
       <td style="font-family:monospace;font-size:11px;color:var(--teal);font-weight:700">${a.ref}</td>
       <td><div style="font-weight:600">${a.merchant}</div><div style="font-size:11px;color:var(--muted)">${a.nature}</div></td>
       <td style="color:var(--sub);font-size:12px">${a.province}</td>
+      <td style="color:var(--sub);font-size:12px">${a.rep||'<span style="color:var(--muted)">—</span>'}</td>
       <td>${fee}</td>
       <td style="font-size:11px;color:var(--sub);white-space:nowrap">${a.submitted_at ? `<div>${new Date(a.submitted_at).toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'})}</div><div style="color:var(--muted);font-size:10px">${new Date(a.submitted_at).toLocaleTimeString('en-ZA',{hour:'2-digit',minute:'2-digit'})}</div>` : '—'}</td>
       <td>${STATUS[a.status]||a.status}</td>
@@ -1464,12 +1465,13 @@ function exportToExcel() {
     Merchant: a.merchant,
     Nature: a.nature,
     Province: a.province,
+    Rep: a.rep || '',
     'Fee p/m': a.fee != null ? Number(a.fee) : '',
     Status: STATUS_LABELS[a.status] || a.status,
     'Signatory Email': a.email || '',
   }));
   const ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols'] = [{wch:18},{wch:26},{wch:20},{wch:16},{wch:10},{wch:16},{wch:28}];
+  ws['!cols'] = [{wch:18},{wch:26},{wch:20},{wch:16},{wch:16},{wch:10},{wch:16},{wch:28}];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Applications');
   const stamp = new Date().toISOString().slice(0,10);
